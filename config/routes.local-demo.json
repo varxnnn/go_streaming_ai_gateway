@@ -1,0 +1,55 @@
+{
+  "listen_addr": ":8080",
+  "max_body_bytes": 2097152,
+  "response_header_timeout_ms": 5000,
+  "breaker_failure_threshold": 2,
+  "breaker_reset_timeout_ms": 10000,
+  "routes": [
+    {
+      "name": "local_demo_ai_streaming",
+      "path_prefix": "/v1/ai",
+      "strip_prefix": true,
+      "upstreams": [
+        {
+          "name": "mock_vertex_primary",
+          "url": "http://127.0.0.1:18081/v1",
+          "auth_env": "",
+          "auth_header": "",
+          "cost_rank": 1,
+          "priority": 1
+        },
+        {
+          "name": "mock_hosted_fallback",
+          "url": "http://127.0.0.1:18082/v1",
+          "auth_env": "",
+          "auth_header": "",
+          "cost_rank": 2,
+          "priority": 1
+        }
+      ]
+    },
+    {
+      "name": "local_demo_data_api",
+      "path_prefix": "/v1/data",
+      "strip_prefix": false,
+      "upstreams": [
+        {
+          "name": "mock_data_primary",
+          "url": "http://127.0.0.1:18081",
+          "auth_env": "",
+          "auth_header": "",
+          "cost_rank": 1,
+          "priority": 1
+        },
+        {
+          "name": "mock_data_fallback",
+          "url": "http://127.0.0.1:18082",
+          "auth_env": "",
+          "auth_header": "",
+          "cost_rank": 2,
+          "priority": 1
+        }
+      ]
+    }
+  ]
+}
