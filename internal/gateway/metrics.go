@@ -112,7 +112,7 @@ func (m *Metrics) Handler() http.HandlerFunc {
 		fmt.Fprintf(&b, "# TYPE gateway_upstream_responses_total counter\n")
 		for _, k := range hitKeys {
 			parts := strings.SplitN(k, "\x00", 2)
-			fmt.Fprintf(&b, "gateway_upstream_responses_total{provider=%q,class=%q} %d\n",
+			fmt.Fprintf(&b, "gateway_upstream_responses_total{provider=\"%s\",class=\"%s\"} %d\n",
 				escapePromLabel(parts[0]), escapePromLabel(parts[1]), m.upstreamHits[k])
 		}
 
@@ -121,8 +121,8 @@ func (m *Metrics) Handler() http.HandlerFunc {
 		for _, p := range durKeys {
 			agg := m.upstreamDur[p]
 			escaped := escapePromLabel(p)
-			fmt.Fprintf(&b, "gateway_upstream_request_duration_seconds_sum{provider=%q} %.6f\n", escaped, agg.sumSeconds)
-			fmt.Fprintf(&b, "gateway_upstream_request_duration_seconds_count{provider=%q} %d\n", escaped, agg.count)
+			fmt.Fprintf(&b, "gateway_upstream_request_duration_seconds_sum{provider=\"%s\"} %.6f\n", escaped, agg.sumSeconds)
+			fmt.Fprintf(&b, "gateway_upstream_request_duration_seconds_count{provider=\"%s\"} %d\n", escaped, agg.count)
 		}
 		m.mu.Unlock()
 
@@ -137,7 +137,7 @@ func (m *Metrics) Handler() http.HandlerFunc {
 			fmt.Fprintf(&b, "# HELP gateway_circuit_breaker_state Current circuit breaker state per provider (0=closed, 1=open, 2=half_open).\n")
 			fmt.Fprintf(&b, "# TYPE gateway_circuit_breaker_state gauge\n")
 			for _, p := range stateKeys {
-				fmt.Fprintf(&b, "gateway_circuit_breaker_state{provider=%q} %d\n", escapePromLabel(p), int(states[p]))
+				fmt.Fprintf(&b, "gateway_circuit_breaker_state{provider=\"%s\"} %d\n", escapePromLabel(p), int(states[p]))
 			}
 		}
 
