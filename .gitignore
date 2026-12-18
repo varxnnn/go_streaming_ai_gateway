@@ -1,0 +1,5 @@
+bin/
+*.exe
+.env
+*.pem
+.DS_Store

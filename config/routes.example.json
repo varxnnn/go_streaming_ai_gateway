@@ -1,0 +1,63 @@
+{
+  "listen_addr": ":8080",
+  "max_body_bytes": 2097152,
+  "response_header_timeout_ms": 15000,
+  "breaker_failure_threshold": 3,
+  "breaker_reset_timeout_ms": 30000,
+  "routes": [
+    {
+      "name": "vertex_ai_streaming",
+      "path_prefix": "/v1/ai",
+      "strip_prefix": true,
+      "upstreams": [
+        {
+          "name": "vertex_gemini_primary",
+          "url": "https://us-central1-aiplatform.googleapis.com/v1/projects/example-ai-platform-prod/locations/us-central1/publishers/google",
+          "auth_env": "VERTEX_ACCESS_TOKEN",
+          "auth_header": "Authorization",
+          "cost_rank": 1,
+          "priority": 1
+        },
+        {
+          "name": "hosted_vertex_engine",
+          "url": "https://hosted-vertex.internal.example.com/v1",
+          "auth_env": "HOSTED_VERTEX_TOKEN",
+          "auth_header": "Authorization",
+          "cost_rank": 2,
+          "priority": 1
+        },
+        {
+          "name": "vertex_gemini_eu_fallback",
+          "url": "https://europe-west3-aiplatform.googleapis.com/v1/projects/example-ai-platform-prod/locations/europe-west3/publishers/google",
+          "auth_env": "VERTEX_ACCESS_TOKEN",
+          "auth_header": "Authorization",
+          "cost_rank": 3,
+          "priority": 2
+        }
+      ]
+    },
+    {
+      "name": "external_data_apis",
+      "path_prefix": "/v1/data",
+      "strip_prefix": true,
+      "upstreams": [
+        {
+          "name": "data_api_primary",
+          "url": "https://data-primary.example.com/v1",
+          "auth_env": "DATA_API_PRIMARY_KEY",
+          "auth_header": "X-API-Key",
+          "cost_rank": 1,
+          "priority": 1
+        },
+        {
+          "name": "data_api_fallback",
+          "url": "https://data-fallback.example.com/v1",
+          "auth_env": "DATA_API_FALLBACK_KEY",
+          "auth_header": "X-API-Key",
+          "cost_rank": 2,
+          "priority": 1
+        }
+      ]
+    }
+  ]
+}
